@@ -12,7 +12,9 @@ await migrate();
 const dist = new URL('../../apps/admin/dist', import.meta.url).pathname;
 if (existsSync(dist)) {
   app.use('/assets/*', serveStatic({ root: dist, onFound: (_p, c) => c.header('Cache-Control', 'public, max-age=31536000, immutable') }));
-  app.get('*', serveStatic({ root: dist, rewriteRequestPath: () => '/index.html', onFound: (_p, c) => c.header('Cache-Control', 'no-cache') }));
+  app.get('/:file{[^/]+\\.(svg|txt|ico|png|webmanifest)}', serveStatic({ root: dist, onFound: (_p, c) => c.header('Cache-Control', 'public, max-age=3600') }));
+  // SPA fallback for client routes; unknown /api paths keep their JSON 404.
+  app.get('*', async (c, next) => (c.req.path.startsWith('/api/') ? next() : serveStatic({ root: dist, rewriteRequestPath: () => '/index.html', onFound: (_p, cc) => cc.header('Cache-Control', 'no-cache') })(c, next)));
 }
 
 serve({ fetch: app.fetch, port: env.PORT }, (i) => console.log(`[cc] Control Center API on :${i.port} (${env.CC_ENVIRONMENT})`));

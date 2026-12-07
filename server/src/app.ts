@@ -18,12 +18,22 @@ import { publicApi } from './routes/public';
 
 export const app = new Hono();
 
-app.use('*', secureHeaders({
-  contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
-  strictTransportSecurity: 'max-age=63072000; includeSubDomains; preload',
-  referrerPolicy: 'no-referrer',
-  crossOriginResourcePolicy: false,
-}));
+const common = { strictTransportSecurity: 'max-age=63072000; includeSubDomains; preload', referrerPolicy: 'no-referrer', crossOriginResourcePolicy: false } as const;
+// JSON API: nothing may be rendered or framed.
+app.use('/api/*', secureHeaders({ ...common, contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }));
+app.use('/health', secureHeaders({ ...common, contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }));
+// Admin SPA: same-origin scripts only, no framing. Inline style attributes are used by charts.
+app.use('*', async (c, next) => {
+  if (c.req.path.startsWith('/api/') || c.req.path === '/health') return next();
+  return secureHeaders({
+    ...common,
+    permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'], fontSrc: ["'self'"],
+      connectSrc: ["'self'"], objectSrc: ["'none'"], baseUri: ["'none'"], formAction: ["'self'"], frameAncestors: ["'none'"],
+    },
+  })(c, next);
+});
 
 app.get('/health', (c) => c.json({ ok: true }));
 

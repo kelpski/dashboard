@@ -48,7 +48,7 @@ analytics.get('/website', async (c) => {
     q(`SELECT props->>'metric' metric, coalesce(device,'other') device, percentile_cont(0.75) WITHIN GROUP (ORDER BY (props->>'value')::numeric) p75, count(*)::int samples FROM ${W} AND name='web_vitals' AND props ? 'value' GROUP BY 1,2 ORDER BY 1,2`, p),
     freshness('marketing', r.from, r.to),
   ]);
-  const ga4 = googleStatus().ga4 ? await ga4Report(r).catch((e) => ({ error: String(e.message ?? e) })) : null;
+  const ga4 = googleStatus().ga4 === 'configured' ? await ga4Report(r).catch((e) => ({ error: String(e.message ?? e) })) : null;
   return c.json({ summary, trend, sources, referrers, landing, exits, devices, os, browsers, countries, pages, vitals, freshness: fresh, ga4, ga4Status: googleStatus().ga4 });
 });
 
@@ -310,7 +310,7 @@ analytics.get('/campaigns', async (c) => {
 analytics.get('/seo', async (c) => {
   const r = rangeFrom(c.req.query());
   const st = googleStatus();
-  const data = st.searchConsole ? await searchConsoleReport(r).catch((e) => ({ error: String(e.message ?? e) })) : null;
+  const data = st.searchConsole === 'configured' ? await searchConsoleReport(r).catch((e) => ({ error: String(e.message ?? e) })) : null;
   return c.json({ status: st.searchConsole, data });
 });
 
