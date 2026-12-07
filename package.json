@@ -1,0 +1,16 @@
+{
+  "name": "roomsir-control-center",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Roomsir Control Center — admin.roomsir.com (admin UI + Control Center API on the shared Roomsir PostgreSQL database)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @roomsir-cc/server --filter @roomsir-cc/admin dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:migrate": "pnpm --filter @roomsir-cc/server db:migrate",
+    "owner:create": "pnpm --filter @roomsir-cc/server owner:create"
+  }
+}
