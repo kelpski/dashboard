@@ -18,7 +18,7 @@ system.get('/health', async (c) => {
   const latest = await q(`SELECT DISTINCT ON (service) service, status, response_ms, http_status, detail, checked_at FROM cc_health_checks ORDER BY service, checked_at DESC`);
   const history = await q(
     `SELECT service, date_trunc('hour', checked_at) AS hour, round(avg(response_ms)) avg_ms, count(*) FILTER (WHERE status IN ('down','degraded'))::int failures, count(*)::int checks
-       FROM cc_health_checks WHERE checked_at > now() - interval '7 days' GROUP BY 1,2 ORDER BY 2`,
+       FROM cc_health_checks WHERE checked_at > now() - interval '7 days' AND status <> 'not_configured' GROUP BY 1,2 ORDER BY 2`,
   );
   const incidents = await q(`SELECT service, status, detail, checked_at FROM cc_health_checks WHERE status IN ('down','degraded') ORDER BY checked_at DESC LIMIT 50`);
   return c.json({ services: SERVICES.map((s) => ({ ...s, latest: latest.find((l: any) => l.service === s.key) ?? null })), history, incidents, schedule: 'Checks run every 5 minutes while the Control Center API is running, and on demand.' });

@@ -29,6 +29,8 @@ export function TrendChart({ data, previous, fmt = 'number', bucket, height = 22
   if (!data?.length) return <p className="text-xs text-faint py-8 text-center">No data in this period.</p>;
   const rows = data.map((d, i) => ({ t: d.t, v: Number(d.v), prev: previous?.[i] ? Number(previous[i].v) : null }));
   const money = fmt === 'money';
+  // An all-zero series has no shape to show; an axis of invented ticks would only mislead.
+  if (rows.every((r) => !r.v && !r.prev)) return <div style={{ height }} className="grid place-items-center text-sm text-faint">No activity in this period (every value is zero).</div>;
   return (
     <div role="img" aria-label={label ?? 'Trend chart'} style={{ height }}>
       <ResponsiveContainer>

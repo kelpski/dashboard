@@ -10,7 +10,7 @@ import { migrate } from '../migrate';
 import { newAdminToken } from '../routes/auth';
 import { audit } from '../lib/audit';
 
-const { values } = parseArgs({ options: { email: { type: 'string' }, name: { type: 'string' } } });
+const { values } = parseArgs({ args: process.argv.slice(2).filter((a) => a !== '--'), options: { email: { type: 'string' }, name: { type: 'string' } } });
 if (!values.email || !values.name) {
   console.error('Usage: pnpm owner:create -- --email you@roomsir.com --name "Your Name"');
   process.exit(1);

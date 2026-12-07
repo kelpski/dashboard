@@ -78,6 +78,19 @@ importers:
         specifier: ^6.0.7
         version: 6.4.6(@types/node@22.20.7)(jiti@1.21.7)(tsx@4.23.15)
 
+  packages/analytics:
+    dependencies:
+      '@roomsir-cc/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: ~5.7.3
+        version: 5.7.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.7)
+
   packages/shared:
     devDependencies:
       typescript:

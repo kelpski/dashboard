@@ -145,7 +145,7 @@ export function ResourceTable({ resource, fixed = {}, selectable, toolbar, rowAc
               </tr>
             </thead>
             <tbody>
-              {q.data.rows.length === 0 && <tr><td colSpan={visible.length + 2} className="text-center text-faint py-10 text-sm">No matching records.</td></tr>}
+              {q.data.rows.length === 0 && <tr><td colSpan={visible.length + 2} className="text-faint py-10 text-sm"><div className="sticky left-0 w-[min(100%,calc(100vw-4rem))] text-center">No matching records.</div></td></tr>}
               {q.data.rows.map((r: any, i: number) => (
                 <tr key={r.id ?? i} className="border-b border-line/60 last:border-0 hover:bg-raised/50 cursor-pointer" onClick={() => open(r)}>
                   {selectable && <td className="pl-4" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={selected.includes(r.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, r.id] : selected.filter((x) => x !== r.id))} /></td>}

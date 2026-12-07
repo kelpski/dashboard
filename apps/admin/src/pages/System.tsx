@@ -34,7 +34,7 @@ export function Health() {
                       <p className="text-sm font-semibold">{s.name}</p>
                       <div className="flex items-center gap-2 mt-1"><Status value={st} />{s.latest?.response_ms != null && <span className="text-xs text-faint num">{s.latest.response_ms} ms</span>}</div>
                       <p className="text-[11px] text-faint mt-1">{s.latest ? `Checked ${ago(s.latest.checked_at)}` : s.configured ? 'Not checked yet' : 'No URL configured'}{s.latest?.detail ? ` · ${s.latest.detail}` : ''}</p>
-                      {hist.length > 0 && <div className="flex gap-[2px] mt-2" aria-label="Last 48 hours">{hist.map((h: any, i: number) => <span key={i} title={`${dateTime(h.hour)} · ${h.failures}/${h.checks} failed · ${h.avg_ms ?? '—'} ms`} className={cx('h-5 flex-1 rounded-[2px]', h.failures === 0 ? 'bg-ok/60' : h.failures < h.checks ? 'bg-warn/70' : 'bg-bad/70')} />)}</div>}
+                      {s.configured && hist.length > 0 && <div className="flex gap-[2px] mt-2" aria-label="Last 48 hours">{hist.map((h: any, i: number) => <span key={i} title={`${dateTime(h.hour)} · ${h.failures}/${h.checks} failed · ${h.avg_ms ?? '—'} ms`} className={cx('h-5 flex-1 rounded-[2px]', h.failures === 0 ? 'bg-ok/60' : h.failures < h.checks ? 'bg-warn/70' : 'bg-bad/70')} />)}</div>}
                     </div>
                   </div>
                 </Card>

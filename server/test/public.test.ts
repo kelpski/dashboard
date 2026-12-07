@@ -71,3 +71,28 @@ describe('inquiries and content', () => {
     expect(typeof r.flags.vendor_registration).toBe('boolean');
   });
 });
+
+describe('the @roomsir-cc/analytics client', () => {
+  it('produces batches the collector accepts', async () => {
+    const { createTracker } = await import('../../packages/analytics/src/index');
+    const ls = new Map<string, string>(); const ss = new Map<string, string>();
+    const mk = (m: Map<string, string>) => ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
+    let result: any = null;
+    const t = createTracker({ endpoint: '/api/public/collect', platform: 'marketing', environment: 'production', batchSize: 50 }, {
+      local: mk(ls), session: mk(ss), now: () => Date.now(), uuid: () => randomUUID(),
+      location: () => ({ href: `${SITE}/?utm_source=newsletter`, pathname: '/', search: '?utm_source=newsletter' }),
+      referrer: () => '', privacySignal: () => false, onHide: () => {}, setInterval: () => 0,
+      fetch: (async (url: string, init: RequestInit) => {
+        const res = await app.request(url, { ...init, headers: { ...(init.headers as Record<string, string>), origin: SITE, 'user-agent': UA } });
+        result = await res.json();
+        return res;
+      }) as any,
+    });
+    t.setConsent(true);
+    t.track('marketing_page_view');
+    t.track('marketing_section_view', { section: 'how-it-works' });
+    t.track('scroll_depth_reached', { depth: 50 });
+    await t.flush();
+    expect(result).toEqual({ stored: 3, rejected: 0, duplicates: 0 });
+  });
+});
