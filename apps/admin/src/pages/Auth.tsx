@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
 import { Copy, KeyRound, ShieldCheck } from 'lucide-react';
-import { api, post } from '@/lib/api';
+import { api, appUrl, post } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Button, Field, Input, Note } from '@/components/ui';
 
@@ -11,7 +11,7 @@ function Shell({ children, title, subtitle }: { children: ReactNode; title: stri
   return (
     <div className="min-h-full grid lg:grid-cols-[1fr_1.1fr]">
       <div className="hidden lg:flex flex-col justify-between bg-teal text-ivory p-12 relative overflow-hidden">
-        <div className="flex items-center gap-3"><img src="/favicon.svg" alt="" className="h-9 w-9 rounded-lg ring-1 ring-ivory/20" /><span className="font-display text-xl">Roomsir</span></div>
+        <div className="flex items-center gap-3"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-9 w-9 rounded-lg ring-1 ring-ivory/20" /><span className="font-display text-xl">Roomsir</span></div>
         <div className="relative z-10">
           <p className="text-[11px] uppercase tracking-[0.22em] text-mint">Control Center</p>
           <h1 className="font-display text-5xl leading-[1.05] mt-3 max-w-md">One place to run the whole marketplace.</h1>
@@ -85,7 +85,7 @@ function MfaVerify() {
         <Button variant="primary" className="w-full" loading={s.busy} type="submit" icon={<ShieldCheck className="h-4 w-4" />}>Verify</Button>
         <div className="flex justify-between text-xs">
           <button type="button" className="text-accent hover:underline" onClick={() => { setRecovery(!recovery); setCode(''); }}>{recovery ? 'Use authenticator code' : 'Use a recovery code'}</button>
-          <button type="button" className="text-faint hover:text-ink" onClick={async () => { await post('/auth/logout'); location.href = '/login'; }}>Cancel</button>
+          <button type="button" className="text-faint hover:text-ink" onClick={async () => { await post('/auth/logout'); location.href = appUrl('/login'); }}>Cancel</button>
         </div>
       </form>
     </Shell>
@@ -143,7 +143,7 @@ export function Accept() {
   const s = useSubmit();
   useEffect(() => { if (info.data?.fullName) setName(info.data.fullName); }, [info.data]);
   if (!token || info.isError) return <Shell title="Link not valid">This link is invalid, already used or has expired. Ask an owner for a new one.</Shell>;
-  if (done) return <Shell title="Password set" subtitle="Sign in to set up two-factor authentication."><Button variant="primary" className="w-full" onClick={async () => { await qc.invalidateQueries(); location.href = '/login'; }}>Go to sign in</Button></Shell>;
+  if (done) return <Shell title="Password set" subtitle="Sign in to set up two-factor authentication."><Button variant="primary" className="w-full" onClick={async () => { await qc.invalidateQueries(); location.href = appUrl('/login'); }}>Go to sign in</Button></Shell>;
   const reset = info.data?.kind === 'reset_password';
   const submit = (e: FormEvent) => {
     e.preventDefault();

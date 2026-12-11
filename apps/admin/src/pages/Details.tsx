@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, LogOut, Undo2 } from 'lucide-react';
-import { api, patch, post } from '@/lib/api';
+import { api, appUrl, patch, post } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { bps, date, dateTime, humanize, money, num } from '@/lib/format';
 import { DataTable } from '@/components/DataTable';
@@ -164,7 +164,7 @@ export function CustomerDetail() {
             <Two>
               <Col>
                 <Card><div className="grid grid-cols-2 md:grid-cols-4 gap-4"><Stat label="Bookings" value={num(d.stats?.bookings)} /><Stat label="Total spent" value={money(d.stats?.spent)} /><Stat label="Refunded" value={money(d.stats?.refunded)} /><Stat label="Active sessions" value={num(d.sessions?.active)} hint={d.sessions?.last_seen ? `Last seen ${dateTime(d.sessions.last_seen)}` : undefined} /></div></Card>
-                <Card title="Orders"><DataTable rows={d.orders} columns={['number', 'payment_status', 'statuses', 'total', 'start_date', 'end_date', 'created_at']} onRow={(r) => (location.href = `/orders/${r.id}`)} empty="No orders." /></Card>
+                <Card title="Orders"><DataTable rows={d.orders} columns={['number', 'payment_status', 'statuses', 'total', 'start_date', 'end_date', 'created_at']} onRow={(r) => (location.href = appUrl(`/orders/${r.id}`))} empty="No orders." /></Card>
                 <Card title="Support tickets"><DataTable rows={d.tickets} empty="None." /></Card>
                 <Card title="Disputes"><DataTable rows={d.disputes} empty="None." /></Card>
                 <Card title="Refunds"><DataTable rows={d.refunds} empty="None." /></Card>
@@ -221,7 +221,7 @@ export function VendorDetail() {
                   <Stat label="Payouts due" value={money(p.payouts_due)} /><Stat label="Payouts paid" value={money(p.payouts_paid)} /><Stat label="Disputes" value={num(p.disputes)} /><Stat label="Rating" value={p.rating ?? '—'} />
                 </div></Card>
                 <Card title="Monthly gross"><TrendChart data={(d.monthly ?? []).map((m: any) => ({ t: m.month, v: m.gross }))} fmt="money" bucket="month" height={180} /></Card>
-                <Card title="Products"><DataTable rows={d.products} onRow={(r) => (location.href = `/products/${r.id}`)} empty="No products." /></Card>
+                <Card title="Products"><DataTable rows={d.products} onRow={(r) => (location.href = appUrl(`/products/${r.id}`))} empty="No products." /></Card>
                 <Card title="Change requests" subtitle="Changes to approved business details need review.">
                   <DataTable rows={d.changeRequests} render={{ changes: (r) => <code className="text-[11px]">{JSON.stringify(r.changes)}</code> }} empty="None."
                     columns={['created_at', 'status', 'changes', 'review_note']} onRow={can('vendors.manage') ? async (r) => { if (r.status !== 'pending') return; const ok = confirm('Approve this change request? Cancel to reject.'); await post(`/manage/vendor-change-requests/${r.id}/decision`, { approve: ok }); await refresh(); } : undefined} />

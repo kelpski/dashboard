@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { Bell, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Monitor, Moon, Search, Sun, UserRound } from 'lucide-react';
 import { RANGE_LABELS, RANGE_PRESETS, ROLE_LABELS } from '@roomsir-cc/shared';
-import { api, post } from '@/lib/api';
+import { api, appUrl, post } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { useRange } from '@/lib/range';
 import { useTheme } from '@/lib/theme';
@@ -93,7 +93,7 @@ function Profile() {
   const [open, setOpen] = useState(false);
   const a = session?.admin;
   if (!a) return null;
-  const logout = async () => { await post('/auth/logout'); location.href = '/login'; };
+  const logout = async () => { await post('/auth/logout'); location.href = appUrl('/login'); };
   return (
     <div className="relative">
       <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg pl-1 pr-2 h-8 hover:bg-raised" aria-expanded={open}>
@@ -199,7 +199,7 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-surface">Skip to content</a>
       <aside className={cx('fixed inset-y-0 left-0 z-30 flex flex-col bg-teal text-ivory transition-[width,transform] duration-200 lg:static lg:translate-x-0', collapsed ? 'w-[64px]' : 'w-[248px]', mobile ? 'translate-x-0' : '-translate-x-full')}>
         <div className="flex h-14 items-center gap-2.5 px-4 shrink-0">
-          <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-md ring-1 ring-ivory/20" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7 rounded-md ring-1 ring-ivory/20" />
           {!collapsed && <div className="leading-tight"><p className="font-display text-[15px]">Roomsir</p><p className="text-[10px] uppercase tracking-[0.18em] text-mint/80">Control Center</p></div>}
         </div>
         <nav className="flex-1 overflow-y-auto px-2 pb-4 [scrollbar-color:rgba(145,201,188,.25)_transparent]" aria-label="Main">

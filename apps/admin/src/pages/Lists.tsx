@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { patch, post, put } from '@/lib/api';
+import { download, patch, post, put } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { ResourceTable } from '@/components/ResourceTable';
 import { FormDialog, type FieldSpec } from '@/components/FormDialog';
@@ -235,7 +235,7 @@ export function Privacy() {
       <List resource="privacy_requests" title="Privacy & GDPR" description="Data subject requests with their one-month deadline. Exports include the person's records; deletions are carried out in the marketplace."
         actions={<Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setOpen(true)}>Log request</Button>}
         rowActions={(r) => <span className="flex gap-1">
-          {['access', 'export'].includes(r.kind) && <a className="inline-flex h-8 items-center px-2.5 text-[13px] text-muted hover:text-ink" href={`/api/manage/privacy-requests/${r.id}/export`}>Export data</a>}
+          {['access', 'export'].includes(r.kind) && <button type="button" className="inline-flex h-8 items-center px-2.5 text-[13px] text-muted hover:text-ink" onClick={() => download(`/manage/privacy-requests/${r.id}/export`).catch((e) => alert(e.message))}>Export data</button>}
           <Button size="sm" variant="ghost" onClick={() => setStatus(r)}>Update</Button></span>}>
         <div className="grid md:grid-cols-2 gap-4 mb-4">
           <ResourceTable resource="consents" compact title="Recent consent records" />

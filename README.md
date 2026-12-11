@@ -10,6 +10,19 @@
 | `packages/analytics/` | Consent-first tracker for the public sites. No dependencies and no cookies. |
 | `docs/` | Architecture, security, integrations, analytics, deployment, backups and limitations. |
 
+## Live demo (GitHub Pages)
+
+**https://kelpski.github.io/dashboard/** is a self-contained demo: the real Control Center API
+runs inside the page on an in-browser PostgreSQL, loaded with fictional sample data (bookings,
+payouts, disputes, website analytics, team, finance, CMS). Each visitor gets a private copy in
+their browser; **Reset demo** in the top bar restores it. Visitors are signed in as a demo owner
+automatically, and two-factor sign-in is skipped in the demo only. No integrations are connected
+and nothing leaves the browser.
+
+It is published by `.github/workflows/demo-pages.yml`. Build it locally with
+`pnpm --filter @roomsir-cc/admin build:demo` (output in `apps/admin/dist-demo`). The normal
+build (`pnpm build`) contains none of the demo code. Details: [docs/deployment.md](docs/deployment.md#github-pages-demo).
+
 ## Quick start (local)
 
 You need Node 22+, pnpm 10 and PostgreSQL 15+. The marketplace database must exist and be migrated (`roomsir-app`: `pnpm db:migrate`, and optionally `pnpm db:seed` for demo data).

@@ -29,15 +29,26 @@ export const post = <T = any>(path: string, body: unknown = {}) => api<T>(path, 
 export const put = <T = any>(path: string, body: unknown = {}) => api<T>(path, { method: 'PUT', body });
 export const patch = <T = any>(path: string, body: unknown = {}) => api<T>(path, { method: 'PATCH', body });
 
-/** Downloads go through a normal navigation so the browser handles the file (GET, audited server-side). */
-export function download(path: string) {
+/** Downloads: fetched with the session (audited server-side), then saved from a blob. */
+export async function download(path: string) {
+  const res = await fetch(`/api${path}`, { credentials: 'same-origin', headers: { 'x-requested-with': 'roomsir-cc' } });
+  if (!res.ok) {
+    const e = (await res.json().catch(() => null))?.error ?? {};
+    throw new ApiError(res.status, e.code ?? 'error', e.message ?? `Download failed (${res.status})`);
+  }
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'export';
+  const url = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
-  a.href = `/api${path}`;
-  a.rel = 'noopener';
+  a.href = url;
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** Full page URL inside the app (the app may be served under a sub-path). */
+export const appUrl = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
 
 export const qs = (o: Record<string, unknown>) => {
   const p = new URLSearchParams();
