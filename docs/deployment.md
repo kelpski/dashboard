@@ -52,7 +52,8 @@ in-page API.
   This exists only in `src/demo/install.ts`; the real server has no such path.
 - **Publishing**: `.github/workflows/demo-pages.yml` builds and deploys on pushes to `main` and
   `claude/control-center`. One-time setup: repository **Settings → Pages → Source: GitHub
-  Actions** (the workflow also tries to enable it). Pages on a private repository needs a paid
+  Actions** (the workflow's token cannot switch Pages on by itself). Then re-run the workflow
+  (Actions → Demo on GitHub Pages → Run workflow) or push again. Pages on a private repository needs a paid
   GitHub plan; on the free plan the repository must be public.
 - **Deep links** work through `404.html` (a copy of `index.html`).
 

@@ -1,5 +1,6 @@
 # Publishes the self-contained Control Center demo (fictional data, API running in the browser)
 # to GitHub Pages: https://<owner>.github.io/dashboard/
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 name: Demo on GitHub Pages
 
 on:
@@ -31,8 +32,6 @@ jobs:
         env:
           DEMO_BASE: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/admin/dist-demo
